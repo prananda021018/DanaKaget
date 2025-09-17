@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dapatkan Saldo DANA Gratis!</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f6f9fc;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(135deg, #007bff, #00c4ff);
+      color: white;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+    header p {
+      margin-top: .5rem;
+      font-size: 1.1rem;
+    }
+    .container {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .countdown {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      color: #ff3b30;
+    }
+    .cta {
+      text-align: center;
+      margin: 2rem 0;
+    }
+    .cta button {
+      background: #00aaff;
+      color: white;
+      font-size: 1.2rem;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .3s;
+    }
+    .cta button:hover {
+      background: #007acc;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    input {
+      padding: .8rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    .steps {
+      margin-top: 2rem;
+    }
+    .steps h2 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      color: #007bff;
+    }
+    .step {
+      margin-bottom: 1rem;
+      padding: 1rem;
+      border-left: 4px solid #00aaff;
+      background: #f9fcff;
+      border-radius: 6px;
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      background: #f0f0f0;
+      font-size: .9rem;
+      color: #555;
+    }
+    /* Notifikasi popup */
+    .notif {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #ffffff;
+      border: 1px solid #ddd;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+      font-size: .95rem;
+      display: none;
+      animation: fadein .5s, fadeout .5s 4.5s;
+    }
+    @keyframes fadein {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+    @keyframes fadeout {
+      from {opacity: 1;}
+      to {opacity: 0;}
+    }
+    /* Popup loading */
+    .loading-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .loading-box {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #00aaff;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎉 Dapatkan Saldo DANA Gratis!</h1>
+    <p>Ikuti event spesial kami dan klaim saldo DANA langsung ke akun kamu.</p>
+  </header>
+
+  <div class="container">
+    <div class="countdown">⏳ Waktu tersisa: <span id="timer">05:00</span></div>
+
+    <div class="cta">
+      <h2>Isi Formulir untuk Klaim Saldo</h2>
+      <form id="claimForm">
+        <input type="text" placeholder="Nama Lengkap" required>
+        <input type="tel" placeholder="Nomor WhatsApp / DANA" required>
+        <button type="submit">Klaim Sekarang</button>
+      </form>
+    </div>
+
+    <div class="steps">
+      <h2>Cara Klaim Saldo</h2>
+      <div class="step">1️⃣ Isi formulir dengan data yang benar.</div>
+      <div class="step">2️⃣ Klik tombol <b>Klaim Sekarang</b>.</div>
+      <div class="step">3️⃣ Tunggu saldo masuk ke akun DANA kamu.</div>
+    </div>
+  </div>
+
+  <div class="notif" id="notif"></div>
+
+  <!-- Popup loading -->
+  <div class="loading-overlay" id="loadingPopup">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <p>⏳ Memproses klaim saldo kamu...</p>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 Event Saldo Gratis. Semua Hak Dilindungi.
+  </footer>
+
+  <script>
+    // Countdown timer (5 menit)
+    let time = 5 * 60;
+    const timerEl = document.getElementById("timer");
+    setInterval(() => {
+      const minutes = Math.floor(time / 60);
+      const seconds = time % 60;
+      timerEl.textContent = 
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      if (time > 0) time--;
+    }, 1000);
+
+    // Notifikasi random klaim
+    const notif = document.getElementById("notif");
+    const users = ["Budi", "Ani", "Rizki", "Siti", "Dewi", "Andi", "Fajar"];
+    function showNotif() {
+      const name = users[Math.floor(Math.random() * users.length)];
+      const amount = Math.floor(Math.random() * 50000) + 10000;
+      notif.innerHTML = `✅ ${name} baru saja klaim saldo Rp${amount.toLocaleString("id-ID")}`;
+      notif.style.display = "block";
+      setTimeout(() => { notif.style.display = "none"; }, 5000);
+    }
+    setInterval(showNotif, 10000); // Muncul tiap 10 detik
+
+    // Redirect setelah submit dengan popup loading
+    document.getElementById("claimForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      document.getElementById("loadingPopup").style.display = "flex";
+      setTimeout(() => {
+        window.location.href = "https://bitly.cx/xr4jn"; // ganti dengan link direct kamu
+      }, 3000); // delay 3 detik
+    });
+  </script>
+
+</body>
+</html>
